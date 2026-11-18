@@ -5,11 +5,11 @@ const { wrapController } = require("../middleware/asyncHandler");
 
 const saleController = {
   create: async (req, res) => {
-    const { error } = validate(req.body);
+    const { error, value } = validate(req.body);
     if (error) return res.status(400).send(error.details[0].message);
 
     const sale = await Sale.create(
-      _.pick(req.body, ["productId", "sales", "price", "orderId"]),
+      _.pick(value, ["productId", "sales", "price", "discount", "orderId"]),
     );
 
     if (!sale) return res.status(404).send("Sale not created");
@@ -26,14 +26,23 @@ const saleController = {
     res.status(200).json({ data: sale });
   },
   update: async (req, res) => {
-    const { error } = validate(req.body);
-    if (error) return res.status(400).send(error.details[0].message);
-
     let sale = await Sale.findByPk(req.params.saleId);
     if (!sale) return res.status(404).send("Sale not found");
+    // Refund amounts were based on this line's price and discount.
+    if (sale.refundedQuantity > 0)
+      return res
+        .status(409)
+        .send("This sale has refunds and can no longer be changed.");
+
+    // Keep the current discount when the request does not send one.
+    const { error, value } = validate({
+      discount: sale.discount,
+      ...req.body,
+    });
+    if (error) return res.status(400).send(error.details[0].message);
 
     await sale.update(
-      _.pick(req.body, ["productId", "sales", "price", "orderId"]),
+      _.pick(value, ["productId", "sales", "price", "discount", "orderId"]),
     );
     res
       .status(200)

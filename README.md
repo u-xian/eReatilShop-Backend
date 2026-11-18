@@ -9,7 +9,8 @@ REST API for a retail shop: products and stock, clients, orders and sales, users
   - Update the stock count when items are sold
 - **Sales**
   - Orders with an invoice number, tax, net and total price, and payment method
-  - Sale lines that link a product to an order
+  - Sale lines that link a product to an order, with an optional discount
+  - Refunds: give back the discounted amount paid and put the items back in stock
 - **Clients**
   - Create, list, update, delete
 - **Users and roles**
@@ -55,3 +56,21 @@ NODE_ENV=test npm run db:create
 NODE_ENV=test npm run migrate
 npm test
 ```
+
+## Discounts and refunds
+
+A sale line (`POST /api/v1/sale`) has `price` (one item, before discount), `sales`
+(quantity) and an optional `discount`: the money taken off the whole line. The
+customer paid `price × sales − discount`.
+
+`POST /api/v1/sale/:saleId/refund` with `{ "quantity": 1, "reason": "damaged" }`
+(store manager or cashier):
+
+- gives back the refunded items' share of what was paid, so a discounted item
+  refunds its discounted amount, not its list price;
+- puts the items back in stock (`inventoryonhand` up, `inventoryshipped` down);
+- records who made the refund.
+
+Partial refunds are allowed until every item of the line is refunded; together
+they add up exactly to what was paid. A sale with refunds can no longer be
+edited. `GET /api/v1/sale/:saleId/refunds` lists the refunds of a sale line.
