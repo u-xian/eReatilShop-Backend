@@ -1,42 +1,42 @@
 const express = require("express");
 const auth = require("../middleware/auth");
 const profileCheck = require("../middleware/profileCheck");
-const productsCrontroller = require("../controllers/productsController");
+const productsController = require("../controllers/productsController");
 
 const productsRoute = express.Router();
 
-productsRoute.get("/products", auth, productsCrontroller.list);
+productsRoute.get("/products", auth, productsController.list);
 
-productsRoute.get("/products/:productId", auth, productsCrontroller.listById);
+productsRoute.get("/products/:productId", auth, productsController.listById);
 
 productsRoute.get(
   "/products/categ/:categId",
   auth,
-  productsCrontroller.listByCateg,
+  productsController.listByCateg,
 );
 
 productsRoute.post(
   "/products",
   [auth, profileCheck.allow(1, 2)],
-  productsCrontroller.create,
+  productsController.create,
 );
 
 productsRoute.put(
   "/products/updateproductcount/:productId",
   [auth, profileCheck.allow(1, 2)],
-  productsCrontroller.updateProductCount,
+  productsController.updateProductCount,
 );
 
 productsRoute.put(
   "/products/:productId",
   [auth, profileCheck.allow(1, 2)],
-  productsCrontroller.update,
+  productsController.update,
 );
 
 productsRoute.delete(
   "/products/:productId",
   [auth, profileCheck.isStoreManager],
-  productsCrontroller.delete,
+  productsController.delete,
 );
 
 module.exports = productsRoute;

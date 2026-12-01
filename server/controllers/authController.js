@@ -3,9 +3,8 @@ const bcrypt = require("bcrypt");
 const _ = require("lodash");
 const Users = require("../models").Users;
 const generateAuthToken = require("../services/generateAuthenticationToken");
-const { wrapController } = require("../middleware/asyncHandler");
 
-const authCrontroller = {
+const authController = {
   auth: async (req, res) => {
     const { error } = validate(req.body);
     if (error) return res.status(400).send(error.details[0].message);
@@ -77,4 +76,4 @@ function validatePasswordChange(body) {
 }
 
 // Errors thrown by any handler go to middleware/errorHandler.js.
-module.exports = wrapController(authCrontroller);
+module.exports = authController;

@@ -1,7 +1,6 @@
 const _ = require("lodash");
 const Clients = require("../models").Clients;
 const { validate } = require("../models/clients");
-const { wrapController } = require("../middleware/asyncHandler");
 
 const clientsController = {
   create: async (req, res) => {
@@ -50,4 +49,4 @@ const clientsController = {
 };
 
 // Errors thrown by any handler go to middleware/errorHandler.js.
-module.exports = wrapController(clientsController);
+module.exports = clientsController;

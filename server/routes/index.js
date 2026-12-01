@@ -1,6 +1,4 @@
 const express = require("express");
-const logger = require("morgan");
-const bodyParser = require("body-parser");
 
 // Include Routes
 const usersRoute = require("./usersRoute");
@@ -12,8 +10,16 @@ const clientsRoute = require("./clientsRoute");
 const productsRoute = require("./productsRoute");
 const orderRoute = require("./orderRoute");
 const saleRoute = require("./saleRoute");
-const momoRoute = require("./momoRoute");
 const shopRoute = require("./shopRoute");
+
+const momoRoute = require("./momoRoute");
+const paymentsRoute = require("./paymentsRoute");
+const checkoutRoute = require("./checkoutRoute");
+
+const suppliersRoute = require("./suppliersRoute");
+const purchaseOrdersRoute = require("./purchaseOrdersRoute");
+const shiftsRoute = require("./shiftsRoute");
+const inventoryRoute = require("./inventoryRoute");
 
 const router = express.Router();
 
@@ -34,9 +40,19 @@ router.use("/", orderRoute);
 router.use("/", saleRoute);
 router.use("/", profileRoute);
 router.use("/", shopRoute);
-//Momo Payment
-router.use("/", momoRoute);
 
+//Payments
+router.use("/", momoRoute);
+router.use("/", paymentsRoute);
+router.use("/", checkoutRoute);
+
+//Purchasing
+router.use("/", suppliersRoute);
+router.use("/", purchaseOrdersRoute);
+
+//Cashir
+router.use("/", shiftsRoute);
+router.use("/", inventoryRoute);
 //Get routes path
 //displayRoutes(router);
 module.exports = router;

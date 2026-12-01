@@ -28,7 +28,6 @@ module.exports = {
         allowNull: false,
         type: Sequelize.INTEGER,
       },
-      // Money given back to the customer for this refund.
       amount: {
         allowNull: false,
         type: Sequelize.DOUBLE,
@@ -36,7 +35,6 @@ module.exports = {
       reason: {
         type: Sequelize.STRING,
       },
-      // Id of the user who made the refund.
       refundedBy: {
         type: Sequelize.INTEGER,
       },

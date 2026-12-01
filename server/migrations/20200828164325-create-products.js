@@ -30,10 +30,15 @@ module.exports = {
         type: Sequelize.INTEGER,
       },
       buyingPrice: {
-        type: Sequelize.FLOAT,
+        type: Sequelize.DECIMAL(10, 2),
       },
       sellingPrice: {
-        type: Sequelize.FLOAT,
+        type: Sequelize.DECIMAL(10, 2),
+      },
+      taxable: {
+        type: Sequelize.BOOLEAN,
+        allowNull: false,
+        defaultValue: false,
       },
       categoryId: {
         type: Sequelize.INTEGER,

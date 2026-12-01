@@ -23,6 +23,7 @@ module.exports = (sequelize, DataTypes) => {
       minimumurequired: DataTypes.INTEGER,
       buyingPrice: DataTypes.FLOAT,
       sellingPrice: DataTypes.FLOAT,
+      taxable: DataTypes.BOOLEAN,
       categoryId: DataTypes.INTEGER,
     },
     {

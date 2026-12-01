@@ -17,27 +17,43 @@ module.exports = {
       sellerId: {
         type: Sequelize.INTEGER,
       },
-      tax: {
-        type: Sequelize.REAL,
-      },
       netPrice: {
-        type: Sequelize.REAL,
+        type: Sequelize.DECIMAL(10, 2),
+      },
+      gstTax: {
+        type: Sequelize.DECIMAL(10, 2),
+      },
+      qstTax: {
+        type: Sequelize.DECIMAL(10, 2),
+      },
+      totalTax: {
+        type: Sequelize.DECIMAL(10, 2),
       },
       totalPrice: {
-        type: Sequelize.REAL,
-      },
-      paymentMethod: {
-        type: Sequelize.STRING,
-      },
-      externalId: {
-        type: Sequelize.STRING,
+        type: Sequelize.DECIMAL(10, 2),
       },
       orderStatus: {
         type: Sequelize.BOOLEAN,
       },
-      deletedAt: {
+      deliveryAddress: {
+        type: Sequelize.STRING(255),
         allowNull: true,
+      },
+      paymentMethod: {
+        type: Sequelize.STRING,
+      },
+      paymentStatus: {
+        type: Sequelize.STRING,
+        allowNull: false,
+        defaultValue: "unpaid", // unpaid, pending, paid, failed
+      },
+      paymentReference: {
+        type: Sequelize.STRING,
+        allowNull: true,
+      },
+      paidAt: {
         type: Sequelize.DATE,
+        allowNull: true,
       },
       createdAt: {
         allowNull: false,
@@ -45,6 +61,10 @@ module.exports = {
       },
       updatedAt: {
         allowNull: false,
+        type: Sequelize.DATE,
+      },
+      deletedAt: {
+        allowNull: true,
         type: Sequelize.DATE,
       },
     });

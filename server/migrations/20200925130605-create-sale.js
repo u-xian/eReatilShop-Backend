@@ -11,11 +11,21 @@ module.exports = {
       productId: {
         type: Sequelize.INTEGER,
       },
-      sales: {
+      quantity: {
         type: Sequelize.INTEGER,
       },
       price: {
-        type: Sequelize.REAL,
+        type: Sequelize.DECIMAL(10, 2),
+      },
+      discount: {
+        type: Sequelize.DECIMAL(10, 2),
+        allowNull: false,
+        defaultValue: 0,
+      },
+      refundedQuantity: {
+        type: Sequelize.INTEGER,
+        allowNull: false,
+        defaultValue: 0,
       },
       orderId: {
         type: Sequelize.INTEGER,

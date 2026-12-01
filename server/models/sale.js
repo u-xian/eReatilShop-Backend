@@ -15,12 +15,10 @@ module.exports = (sequelize, DataTypes) => {
   Sale.init(
     {
       productId: DataTypes.INTEGER,
-      sales: DataTypes.INTEGER,
+      quantity: DataTypes.INTEGER,
       price: DataTypes.REAL,
       orderId: DataTypes.INTEGER,
-      // Money taken off the whole line (price is per item, before discount).
       discount: { type: DataTypes.DOUBLE, allowNull: false, defaultValue: 0 },
-      // Items of this line already refunded (see refundController).
       refundedQuantity: {
         type: DataTypes.INTEGER,
         allowNull: false,
@@ -33,7 +31,7 @@ module.exports = (sequelize, DataTypes) => {
       timestamps: true,
       paranoid: true,
       modelName: "Sale",
-    }
+    },
   );
   return Sale;
 };
@@ -41,12 +39,12 @@ module.exports = (sequelize, DataTypes) => {
 function validateSale(sale) {
   const schema = Joi.object({
     productId: Joi.number().integer().required(),
-    sales: Joi.number().integer().min(1).required(), // quantity sold
+    quantity: Joi.number().integer().min(1).required(), // quantity sold
     price: Joi.number().min(0).required(), // price of one item, before discount
     discount: Joi.number().min(0).default(0), // off the whole line
     orderId: Joi.number().required(),
   }).custom((value, helpers) => {
-    if (value.discount > value.price * value.sales)
+    if (value.discount > value.price * value.quantity)
       return helpers.message(
         '"discount" cannot be more than price × quantity for the line',
       );

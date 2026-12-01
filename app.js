@@ -1,5 +1,4 @@
 const express = require("express");
-const bodyParser = require("body-parser");
 const logger = require("morgan");
 const cors = require("cors");
 const indexRouter = require("./server/routes");
@@ -13,8 +12,13 @@ app.use(cors());
 // Log requests to the console.
 app.use(logger("dev"));
 
-app.use(bodyParser.json());
-app.use(bodyParser.urlencoded({ extended: false }));
+app.use("/api/v1/payments/webhook", express.raw({ type: "application/json" }));
+app.use(express.json());
+app.use(express.urlencoded({ extended: false }));
+app.use((req, res, next) => {
+  req.body = req.body || {};
+  next();
+});
 
 app.use("/api/v1", indexRouter);
 

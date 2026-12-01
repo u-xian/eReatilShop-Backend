@@ -2,38 +2,38 @@ const express = require("express");
 const auth = require("../middleware/auth");
 const profileCheck = require("../middleware/profileCheck");
 
-const usersCrontroller = require("../controllers/usersController");
+const usersController = require("../controllers/usersController");
 
 const usersRoute = express.Router();
 
 usersRoute.get(
   "/user",
   [auth, profileCheck.isStoreManager],
-  usersCrontroller.list,
+  usersController.list,
 );
 
 usersRoute.get(
   "/user/:userId",
   [auth, profileCheck.isStoreManager],
-  usersCrontroller.listById,
+  usersController.listById,
 );
 
 usersRoute.post(
   "/user",
   [auth, profileCheck.isStoreManager],
-  usersCrontroller.create,
+  usersController.create,
 );
 
 usersRoute.put(
   "/user/:userId",
   [auth, profileCheck.isStoreManager],
-  usersCrontroller.update,
+  usersController.update,
 );
 
 usersRoute.delete(
   "/user/:userId",
   [auth, profileCheck.isStoreManager],
-  usersCrontroller.delete,
+  usersController.delete,
 );
 
 module.exports = usersRoute;

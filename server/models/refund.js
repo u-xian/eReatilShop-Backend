@@ -13,9 +13,9 @@ module.exports = (sequelize, DataTypes) => {
       orderId: DataTypes.INTEGER,
       productId: DataTypes.INTEGER,
       quantity: DataTypes.INTEGER,
-      amount: DataTypes.DOUBLE, // money given back for this refund
+      amount: DataTypes.DOUBLE,
       reason: DataTypes.STRING,
-      refundedBy: DataTypes.INTEGER, // user id
+      refundedBy: DataTypes.INTEGER,
     },
     {
       sequelize,
@@ -25,7 +25,6 @@ module.exports = (sequelize, DataTypes) => {
   return Refund;
 };
 
-// Body of POST /sale/:saleId/refund
 function validateRefund(refund) {
   const schema = Joi.object({
     quantity: Joi.number().integer().min(1).required(),

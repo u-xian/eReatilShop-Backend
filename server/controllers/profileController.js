@@ -1,15 +1,14 @@
 const _ = require("lodash");
 const { validate } = require("../models/profiles");
 const Profiles = require("../models").Profiles;
-const { wrapController } = require("../middleware/asyncHandler");
 
-const profileCrontroller = {
+const profileController = {
   create: async (req, res) => {
     const { error } = validate(req.body);
     if (error) return res.status(400).send(error.details[0].message);
 
     const profile = await Profiles.create(
-      _.pick(req.body, ["profilename", "profile_description"]),
+      _.pick(req.body, ["profilename", "description"]),
     );
 
     if (!profile) return res.status(404).send("profile  not found");
@@ -37,9 +36,7 @@ const profileCrontroller = {
 
     let profile = await Profiles.findByPk(req.params.profileId);
     if (!profile) return res.status(404).send("profile  not found");
-    await profile.update(
-      _.pick(req.body, ["profilename", "profile_description"]),
-    );
+    await profile.update(_.pick(req.body, ["profilename", "description"]));
     res
       .status(200)
       .json({ data: { status: 1, statusMessage: "Profile updated!" } });
@@ -53,4 +50,4 @@ const profileCrontroller = {
 };
 
 // Errors thrown by any handler go to middleware/errorHandler.js.
-module.exports = wrapController(profileCrontroller);
+module.exports = profileController;

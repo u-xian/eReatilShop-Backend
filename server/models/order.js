@@ -12,6 +12,8 @@ module.exports = (sequelize, DataTypes) => {
      */
     static associate(models) {
       // define association here
+      Order.hasMany(models.Payments, { foreignKey: "orderId", as: "payments" });
+      Order.belongsTo(models.CashShift, { foreignKey: "shiftId", as: "shift" });
     }
   }
   Order.init(
@@ -19,12 +21,18 @@ module.exports = (sequelize, DataTypes) => {
       orderNumber: DataTypes.STRING,
       customerId: DataTypes.INTEGER,
       sellerId: DataTypes.INTEGER,
-      tax: DataTypes.REAL,
-      netPrice: DataTypes.REAL,
-      totalPrice: DataTypes.REAL,
-      paymentMethod: DataTypes.STRING,
-      externalId: DataTypes.STRING,
+      shiftId: DataTypes.INTEGER,
+      netPrice: DataTypes.DECIMAL(10, 2),
+      gstTax: DataTypes.DECIMAL(10, 2),
+      qstTax: DataTypes.DECIMAL(10, 2),
+      totalTax: DataTypes.DECIMAL(10, 2),
+      totalPrice: DataTypes.DECIMAL(10, 2),
       orderStatus: DataTypes.BOOLEAN,
+      deliveryAddress: DataTypes.STRING(255),
+      paymentMethod: DataTypes.STRING,
+      paymentStatus: DataTypes.STRING,
+      paymentReference: DataTypes.STRING,
+      paidAt: DataTypes.DATE,
       deletedAt: DataTypes.DATE,
     },
     {
@@ -42,18 +50,33 @@ module.exports = (sequelize, DataTypes) => {
   return Order;
 };
 
-function validateOrder(order) {
+function validateOrderBody(body) {
   const schema = Joi.object({
-    customerId: Joi.number().integer().required(),
-    sellerId: Joi.number().integer().required(),
-    tax: Joi.number().required(),
-    netPrice: Joi.number().required(),
-    totalPrice: Joi.number().required(),
-    paymentMethod: Joi.string().min(2).max(50).required(),
-    externalId: Joi.string().min(2).max(100).required(),
-  });
+    customerId: Joi.number().integer().min(1).allow(null),
+    deliveryAddress: Joi.string().max(255).allow("", null),
+    items: Joi.array()
+      .min(1)
+      .items(
+        Joi.object({
+          productId: Joi.number().integer().min(1).required(),
+          quantity: Joi.number().integer().min(1).required(),
+        }),
+      )
+      .required(),
+  }).options({ stripUnknown: true }); // paymentMethod, phone, or a price sent by mistake
 
-  return schema.validate(order);
+  return schema.validate(body);
 }
 
-module.exports.validate = validateOrder;
+function validateOrderUpdate(body) {
+  const schema = Joi.object({
+    customerId: Joi.number().integer().min(1).allow(null),
+    deliveryAddress: Joi.string().max(255).allow("", null),
+    orderStatus: Joi.boolean(),
+  }).min(1);
+
+  return schema.validate(body);
+}
+
+module.exports.validateOrderBody = validateOrderBody;
+module.exports.validateOrderUpdate = validateOrderUpdate;

@@ -2,9 +2,8 @@ const Joi = require("joi");
 const _ = require("lodash");
 const Products = require("../models").Products;
 const { validate } = require("../models/products");
-const { wrapController } = require("../middleware/asyncHandler");
 
-const productsCrontroller = {
+const productsController = {
   create: async (req, res) => {
     const { error } = validate(req.body);
     if (error) return res.status(400).send(error.details[0].message);
@@ -24,7 +23,7 @@ const productsCrontroller = {
 
     product.inventoryonhand = Number(req.body.startinginventory);
     product.inventoryshipped = 0;
-    product = await product.save();
+    product = await stockService.recordInitial(product, req.user.userid);
 
     if (!product) return res.status(404).send("Product  not found");
     res
@@ -97,4 +96,4 @@ const productsCrontroller = {
 };
 
 // Errors thrown by any handler go to middleware/errorHandler.js.
-module.exports = wrapController(productsCrontroller);
+module.exports = productsController;

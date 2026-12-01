@@ -1,9 +1,8 @@
 const _ = require("lodash");
 const { validate } = require("../models/category");
 const Category = require("../models").Category;
-const { wrapController } = require("../middleware/asyncHandler");
 
-const categoryCrontroller = {
+const categoryController = {
   create: async (req, res) => {
     const { error } = validate(req.body);
     if (error) return res.status(400).send(error.details[0].message);
@@ -47,5 +46,4 @@ const categoryCrontroller = {
   },
 };
 
-// Errors thrown by any handler go to middleware/errorHandler.js.
-module.exports = wrapController(categoryCrontroller);
+module.exports = categoryController;

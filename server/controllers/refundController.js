@@ -1,15 +1,11 @@
 const db = require("../models");
 const { validate } = require("../models/refund");
 const refundAmount = require("../services/refundAmount");
-const { wrapController } = require("../middleware/asyncHandler");
+const stockService = require("../services/stockService");
 
 const { sequelize, Sale, Order, Products, Refund } = db;
 
 const refundController = {
-  // POST /sale/:saleId/refund  { quantity, reason? }
-  // Gives back the discounted amount paid for the items and puts them back in
-  // stock. Everything happens in one transaction, with the sale row locked so
-  // two refunds at the same time cannot refund the same items twice.
   create: async (req, res) => {
     const { error } = validate(req.body);
     if (error) return res.status(400).send(error.details[0].message);
@@ -23,7 +19,7 @@ const refundController = {
       if (!sale) return { status: 404, message: "Sale not found" };
 
       const refundedBefore = sale.refundedQuantity;
-      const remaining = sale.sales - refundedBefore;
+      const remaining = sale.quantity - refundedBefore;
       if (quantity > remaining)
         return {
           status: 409,
@@ -32,7 +28,10 @@ const refundController = {
 
       const order = await Order.findByPk(sale.orderId, { transaction });
       if (!order)
-        return { status: 409, message: "The order of this sale no longer exists." };
+        return {
+          status: 409,
+          message: "The order of this sale no longer exists.",
+        };
 
       const product = await Products.findByPk(sale.productId, {
         transaction,
@@ -41,15 +40,19 @@ const refundController = {
       if (!product)
         return {
           status: 409,
-          message: "The product no longer exists, so it cannot go back to stock.",
+          message:
+            "The product no longer exists, so it cannot go back to stock.",
         };
 
       const alreadyRefundedAmount =
-        (await Refund.sum("amount", { where: { saleId: sale.id }, transaction })) || 0;
+        (await Refund.sum("amount", {
+          where: { saleId: sale.id },
+          transaction,
+        })) || 0;
 
       const amount = refundAmount({
         price: sale.price,
-        sold: sale.sales,
+        sold: sale.quantity,
         discount: sale.discount,
         alreadyRefundedQuantity: refundedBefore,
         alreadyRefundedAmount,
@@ -69,11 +72,16 @@ const refundController = {
         { transaction },
       );
       await sale.increment({ refundedQuantity: quantity }, { transaction });
-      // Undo what PUT /products/updateproductcount did when the item was sold.
-      await product.increment(
-        { inventoryonhand: quantity, inventoryshipped: -quantity },
-        { transaction },
-      );
+
+      await stockService.move(t, {
+        productId: item.productId,
+        quantity,
+        type: "refund",
+        reason: `Refund of sale ${sale.id}`,
+        referenceType: "sale",
+        referenceId: sale.id,
+        userId: req.user.userid,
+      });
       await product.reload({ transaction });
 
       return {
@@ -82,7 +90,7 @@ const refundController = {
           refund,
           sale: {
             id: sale.id,
-            quantity: sale.sales,
+            quantity: sale.quantity,
             refundedQuantity: refundedBefore + quantity,
             remainingQuantity: remaining - quantity,
           },
@@ -94,11 +102,11 @@ const refundController = {
       };
     });
 
-    if (result.status !== 200) return res.status(result.status).send(result.message);
+    if (result.status !== 200)
+      return res.status(result.status).send(result.message);
     res.status(200).json({ data: result.data });
   },
 
-  // GET /sale/:saleId/refunds
   listBySale: async (req, res) => {
     const sale = await Sale.findByPk(req.params.saleId);
     if (!sale) return res.status(404).send("Sale not found");
@@ -111,4 +119,4 @@ const refundController = {
 };
 
 // Errors thrown by any handler go to middleware/errorHandler.js.
-module.exports = wrapController(refundController);
+module.exports = refundController;

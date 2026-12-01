@@ -11,7 +11,7 @@ module.exports = {
       profilename: {
         type: Sequelize.STRING,
       },
-      profile_description: {
+      description: {
         type: Sequelize.STRING,
       },
       createdAt: {

@@ -66,6 +66,7 @@ const productsdata = Array.from({ length: COUNT }, () => {
         faker.number.float({ min: 1.5, max: 9.0, fractionDigits: 2 })
       ).toFixed(2),
     ),
+    taxable: faker.datatype.boolean(),
     categoryId: faker.helpers.arrayElement(productCategories),
   };
 });
@@ -84,6 +85,7 @@ module.exports = {
         minimumurequired: 5,
         buyingPrice: p.buyingPrice,
         sellingPrice: p.sellingPrice,
+        taxable: p.taxable,
         categoryId: p.categoryId,
         createdAt: new Date(),
         updatedAt: new Date(),
